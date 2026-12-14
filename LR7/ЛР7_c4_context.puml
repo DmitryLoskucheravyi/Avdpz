@@ -1,0 +1,34 @@
+@startuml RouteWise_C4_Context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+LAYOUT_TOP_DOWN()
+title C4 Level 1 — System Context: RouteWise
+
+Person(dispatcher, "Диспетчер-логіст", "Планує маршрути, контролює доставку")
+Person(director, "Директор з логістики", "Аналізує KPI та SLA")
+Person(admin, "Адміністратор клієнта", "Керує користувачами, тарифом, інтеграціями")
+Person(courier, "Кур'єр / водій", "Виконує маршрут, фіксує PoD")
+Person(recipient, "Отримувач посилки", "Відстежує доставку")
+System(system, "RouteWise", "SaaS-платформа оптимізації та контролю доставки «останньої милі»")
+System_Ext(cms, "CMS / e-commerce клієнта", "Хорошоп, KeyCRM, WooCommerce, 1С/BAS")
+System_Ext(maps, "Картографічний API", "Google Maps Platform / Visicom: геокодування, трафік")
+System_Ext(weather, "Погодний сервіс", "OpenWeather API (Release 2.0)")
+System_Ext(push, "Push-сервіс", "Firebase Cloud Messaging")
+System_Ext(sms, "SMS / Viber-шлюз", "TurboSMS / Viber Business Messages")
+System_Ext(pay, "Платіжний шлюз", "LiqPay: оплата підписки")
+
+Rel(dispatcher, system, "Планує маршрути, моніторить кур'єрів", "HTTPS, WSS")
+Rel(director, system, "Переглядає дашборди SLA", "HTTPS")
+Rel(admin, system, "Налаштовує акаунт та інтеграції", "HTTPS")
+Rel(courier, system, "Отримує маршрут, надсилає GPS, статуси, PoD", "HTTPS REST, офлайн-синхр.")
+Rel(system, recipient, "Показує статус і ETA", "HTTPS (сторінка трекінгу)")
+Rel(cms, system, "Передає замовлення ⇄ отримує статуси", "REST API, Webhooks (HMAC)")
+Rel(system, maps, "Геокодує адреси, отримує трафік", "HTTPS REST, JSON")
+Rel(system, weather, "Запитує прогноз", "HTTPS REST")
+Rel(system, push, "Надсилає push кур'єрам", "HTTPS (FCM API)")
+Rel(system, sms, "Надсилає SMS / Viber", "HTTPS REST")
+Rel(system, pay, "Списує оплату підписки", "HTTPS REST, callback")
+Rel(sms, recipient, "Доставляє повідомлення", "SMS / Viber")
+Rel(push, courier, "Доставляє push", "FCM")
+
+SHOW_LEGEND()
+@enduml
